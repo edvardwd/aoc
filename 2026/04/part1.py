@@ -1,41 +1,38 @@
 INPUT_FILE = "input.txt"
 
 
-def generate_combinations(char_set: set[str], max_len: int, current_base=""):
-    # Generator generating the possible combinations of chars upto a length
-    if len(current_base) > 0:
-        yield current_base
-    if len(current_base) == max_len:
-        return
-    for c in char_set:
-        yield from generate_combinations(char_set, max_len, current_base + c)
-
-
-def is_valid_instr(instr: str, barcode: str) -> bool:
-    instr = (instr * (len(barcode) // len(instr) + 1))[: len(barcode)]
-    for i in range(len(barcode)):
-        if barcode[i] == "?":
+def get_reqs(barcode: str) -> dict[int, str]:
+    reqs = {}
+    for i, c in enumerate(barcode):
+        if c == "?":
             continue
-        if instr[i] != barcode[i]:
+        reqs[i] = c
+    return reqs
+
+
+def possible_n_instr(n: int, reqs: dict[int, str], barcode: str) -> bool:
+    # True if possible to construct barcode with n instructions
+    instr = ["?"] * n
+
+    for i, char in reqs.items():
+        idx = i % n
+        if instr[idx] != "?" and instr[idx] != char:
             return False
+        instr[idx] = char
     return True
 
 
 def find_shortest(barcode: str) -> int:
     unique = set(barcode)
-    shortest_instr = len(barcode)
+    reqs = get_reqs(barcode)
 
     if len(unique) == 1 or (len(unique) == 2 and "?" in unique):
         return 1
-    unique = unique - set("?")
+    for i in range(1, len(barcode)):
+        if possible_n_instr(i, reqs, barcode):
+            return i
 
-    # brute force...
-    for instr in generate_combinations(unique, len(barcode)):
-        if len(instr) >= shortest_instr:
-            continue
-        if is_valid_instr(instr, barcode):
-            shortest_instr = min(len(instr), shortest_instr)
-    return shortest_instr
+    return len(barcode)
 
 
 def solve(barcodes: list[str]):
