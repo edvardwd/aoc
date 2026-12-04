@@ -27,6 +27,7 @@ def find_shortest(barcode: str) -> int:
 
     if len(unique) == 1 or (len(unique) == 2 and "?" in unique):
         return 1
+    unique = unique - set("?")
 
     # brute force...
     for instr in generate_combinations(unique, len(barcode)):
